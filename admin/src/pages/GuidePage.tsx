@@ -571,7 +571,10 @@ export const GuidePage = () => {
                 'Müştəriyə qeyd',
                 'İstəyə bağlı, ən çox 2000 simvol. Müştəri bu mətni portalda materialın altında görür; boş qalarsa "Yeni material çatdırıldı!" yazılır.',
               ],
-              ['Fayllar', 'Birdən çox fayl seçilə bilər.'],
+              [
+                'Fayllar',
+                'Birdən çox fayl seçilə bilər. Seçilən fayllar şəkil kimi görünür; karusel üçün onları sürüşdürüb sıraya düzün (telefonda basıb saxlayın), fayllar bu sırada yüklənir. Böyük baxmaq üçün şəklin küncündəki düyməyə basın.',
+              ],
               [
                 'Kover şəkli',
                 'Video növü seçiləndə və ya seçilən fayl video olanda görünür. Yükləməsəniz, sistem videodan avtomatik kadr çəkib kover kimi istifadə edir.',
@@ -720,6 +723,13 @@ export const GuidePage = () => {
             Faylı əvəz etmək — redaktə pəncərəsində <B>"Faylı əvəz et"</B> sahəsindən yeni fayl seçib saxlasanız, yeni fayl hazır olan kimi köhnə
             fayl, onun 720p nüsxəsi və köhnə kover şəkli yaddaşdan silinir. Yeni kover yükləməsəniz, yeni videodan
             avtomatik kover yaradılır. Emal uğursuz olsa, köhnə fayl toxunulmaz qalır.
+          </p>
+          <p>
+            Karusel sırası — redaktə pəncərəsində <B>"Mövcud fayllar"</B> şəkil kimi görünür. Şəkli sürüşdürüb yerini dəyişin
+            (telefonda basıb saxlayın) və <B>"Yadda saxla"</B> basın. Fayllar yenidən yüklənmir, yalnız sıra dəyişir; müştəri
+            portalda, karuseldə və ZIP-də (Ad-1, Ad-2, …) faylları bu sırada görür. Admin istənilən faylın, creator yalnız öz
+            yüklədiyi faylın sırasını dəyişə bilər. Fayl yüklənərkən və emal olunarkən, saxlama müddəti bitəndə və ya yeni fayl
+            seçəndə (mövcudlar əvəz olunacaq) sıralama söndürülür.
           </p>
           <p>Fayl/Növ silmək — hər ikisi təsdiq pəncərəsi ilə, silinən fayl (bütün nüsxələri və koveri ilə) və ona bağlı məlumatlar həmişəlik itir. Təsdiq düyməsinə basandan sonra silmə bitənə qədər düymələr söndürülür və fırlanan işarə görünür — təkrar basmağa ehtiyac yoxdur.</p>
         </Section>

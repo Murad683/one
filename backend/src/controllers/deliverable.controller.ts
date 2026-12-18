@@ -402,6 +402,80 @@ export const updateDeliverable = async (req: Request, res: Response): Promise<vo
   }
 };
 
+// PATCH /api/v1/deliverables/:id/file-order — a carousel's files in a new order.
+// body: { order: string[] } — every file's `url` (its storage key) exactly once, in the order to show.
+// Only the order of the stored list changes: nothing is uploaded, processed or deleted, so admins
+// and creators (on their own rows) may both do it. The portal, its dots and the ZIP names
+// (Ad-1, Ad-2, …) all follow this list.
+export const reorderDeliverableFiles = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const id = req.params.id as string;
+    const order: string[] = req.body.order;
+    const existing = await prisma.deliverable.findUnique({ where: { id } });
+
+    if (!existing) {
+      sendError(res, 'Deliverable not found', 404);
+      return;
+    }
+    if (!canModifyDeliverable(req.user, existing)) {
+      sendError(res, 'Forbidden', 403);
+      return;
+    }
+    if (isRetentionLocked(existing)) {
+      sendError(res, RETENTION_LOCKED_MESSAGE, 409);
+      return;
+    }
+    if (isProcessingBusy(existing)) {
+      sendError(res, PROCESSING_BUSY_MESSAGE, 409);
+      return;
+    }
+
+    const files = Array.isArray(existing.files) ? (existing.files as any[]) : [];
+    const byUrl = new Map<string, any>();
+    for (const f of files) {
+      if (f && typeof f.url === 'string') byUrl.set(f.url, f);
+    }
+    // The same files, each once: a reorder can never drop, add or duplicate a file.
+    const sameSet =
+      byUrl.size === files.length &&
+      order.length === files.length &&
+      new Set(order).size === order.length &&
+      order.every((url) => byUrl.has(url));
+    if (!sameSet) {
+      sendError(res, 'Fayl siyahısı dəyişib. Səhifəni yeniləyib yenidən cəhd edin.', 400);
+      return;
+    }
+
+    const reordered = order.map((url) => ({ ...byUrl.get(url) }));
+    const oldFirst = files[0];
+    let originalUrl = existing.originalUrl;
+    if (oldFirst && reordered[0]?.url !== oldFirst.url) {
+      // Older rows keep the first file's original only on the row (planZip reads it for index 0):
+      // move it onto that file so it stays with its own image after the reorder.
+      if (!oldFirst.originalUrl && existing.originalUrl) {
+        const moved = reordered.find((f) => f.url === oldFirst.url);
+        if (moved && !String(moved.type ?? '').startsWith('video/')) moved.originalUrl = existing.originalUrl;
+      }
+      originalUrl = reordered[0]?.originalUrl ?? null;
+    }
+
+    // Written only if the list is still the one checked above (an upload finishing meanwhile wins).
+    const { count } = await prisma.deliverable.updateMany({
+      where: { id, files: { equals: existing.files as any } },
+      data: { files: reordered, originalUrl },
+    });
+    if (count === 0) {
+      sendError(res, 'Fayllar bu arada dəyişib. Səhifəni yeniləyib yenidən cəhd edin.', 409);
+      return;
+    }
+
+    sendSuccess(res, { id, order });
+  } catch (err) {
+    console.error('reorderDeliverableFiles error:', err);
+    sendError(res, 'Failed to reorder files', 500);
+  }
+};
+
 // PATCH /api/v1/deliverables/:id/reply — the team answers a client's feedback (empty text removes the reply).
 export const setReply = async (req: Request, res: Response): Promise<void> => {
   try {

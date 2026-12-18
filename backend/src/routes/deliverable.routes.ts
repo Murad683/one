@@ -8,6 +8,7 @@ import {
   updateDeliverableStatusSchema,
   updateDeliverableSchema,
   replySchema,
+  fileOrderSchema,
 } from '../utils/validators/deliverable.validators';
 import { uploadRateLimiter, zipRateLimiter } from '../middleware/rateLimiter.middleware';
 import { createStaffZipTicket } from '../controllers/download.controller';
@@ -257,6 +258,9 @@ router.patch(
   validate(updateDeliverableStatusSchema),
   ctrl.updateStatus
 );
+
+// A carousel's files in a new order (admins; creators on their own rows — checked in the controller).
+router.patch('/:id/file-order', verifyTokenMiddleware, isAdminOrCreator, validate(fileOrderSchema), ctrl.reorderDeliverableFiles);
 
 router.patch('/:id/reply', verifyTokenMiddleware, isAdminOrCreator, validate(replySchema), ctrl.setReply);
 

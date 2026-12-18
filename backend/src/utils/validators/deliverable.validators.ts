@@ -27,4 +27,9 @@ export const updateDeliverableStatusSchema = z.object({
 
 export const replySchema = z.object({ reply: z.string().max(5000) });
 
+// A carousel's files in a new order: each file's `url` (storage key), every file exactly once.
+export const fileOrderSchema = z.object({
+  order: z.array(z.string().min(1).max(500)).min(1).max(100),
+});
+
 export const updateDeliverableSchema = createDeliverableSchema.partial();
