@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { MAX_PARALLEL_UPLOADS, useDeliverableUpload } from '../context/deliverableUpload';
-import { Archive, Download, Edit2, FileX, Image, Link2, Loader2, MessageCircle, Play, Plus, Search, Tags, Trash2, Video, X } from 'lucide-react';
+import { Archive, Download, Edit2, FileX, Image, Link2, Loader2, MessageCircle, Play, Plus, Search, Tags, Trash2, X } from 'lucide-react';
 import { useForm, Controller } from 'react-hook-form';
 import { useAuthStore } from '../store/authStore';
 import Badge from '../components/ui/Badge';
@@ -21,6 +21,7 @@ import { api } from '../lib/api';
 import { requestErrorMessage } from '../lib/apiHelpers';
 import type { ApiEnvelope, Paginated } from '../lib/apiHelpers';
 import { HighlightsManager } from '../components/deliverables/HighlightsManager';
+import FileOrderGrid, { type OrderFile } from '../components/deliverables/files/FileOrderGrid';
 import CategoryManagerModal from '../components/deliverables/CategoryManagerModal';
 import { ColumnFilter, SortHeader } from '../components/deliverables/ColumnHeader';
 import {
@@ -121,6 +122,28 @@ interface Deliverable extends Record<string, unknown> {
   uploadReason?: string | null;
   uploadAt?: string | null;
 }
+
+/** A file picked in the form, with a stable id so it can be dragged into place before the upload. */
+interface PickedFile {
+  id: string;
+  file: File;
+}
+
+const fileKind = (mimeType: string | null | undefined, fileName: string | null | undefined): OrderFile['kind'] =>
+  isVideoFile(mimeType, fileName) ? 'video' : isImageFile(mimeType, fileName) ? 'image' : 'other';
+
+/** A stored file as a tile of the order grid: its web copy (or video preview), never the original. */
+const storedOrderFile = (f: Deliverable['files'][number]): OrderFile => {
+  const kind = fileKind(f.type, f.name);
+  const src = sanitizeUrl(f.previewUrl || f.downloadUrl || resolveFileUrl(f.url));
+  return {
+    id: f.url,
+    name: f.name,
+    kind,
+    ...(kind === 'image' && { imageUrl: src }),
+    ...(kind === 'video' && { videoUrl: src }),
+  };
+};
 
 interface DeliverableFormValues {
   title: string;
@@ -475,7 +498,9 @@ export const DeliverablesPage = () => {
   const [editing, setEditing] = useState<Deliverable | null>(null);
   const [deleting, setDeleting] = useState<Deliverable | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [selectedFiles, setSelectedFiles] = useState<PickedFile[]>([]);
+  // The stored files' new order (their urls) while editing; null = unchanged.
+  const [fileOrder, setFileOrder] = useState<string[] | null>(null);
   const [selectedThumbnail, setSelectedThumbnail] = useState<File | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   // Errors from saving the form are shown inside the modal: the page-level banner
@@ -518,7 +543,7 @@ export const DeliverablesPage = () => {
   // category never hides it).
   const showCoverField =
     isSelectedCategoryVideo ||
-    selectedFiles.some((f) => isVideoFile(f.type, f.name)) ||
+    selectedFiles.some(({ file }) => isVideoFile(file.type, file.name)) ||
     (editing?.files ?? []).some((f) => isVideoFile(f.type, f.name));
 
   const thumbnailPreview = useMemo(() => {
@@ -690,6 +715,7 @@ export const DeliverablesPage = () => {
     setEditing(deliverable || null);
     setModalError('');
     setSelectedFiles([]);
+    setFileOrder(null);
     setSelectedThumbnail(null);
     reset(
       deliverable
@@ -729,12 +755,20 @@ export const DeliverablesPage = () => {
         year: date.getFullYear(),
       };
 
+      // A new order of the stored files is saved first (files picked now replace them instead).
+      // Only the order changes on the server: nothing is uploaded again.
+      if (editing && fileOrder && selectedFiles.length === 0) {
+        const unchanged = fileOrder.every((url, index) => editing.files[index]?.url === url);
+        if (!unchanged) await api.patch(`/deliverables/${editing.id}/file-order`, { order: fileOrder });
+      }
+
       const response = editing
         ? await api.patch<ApiEnvelope<Deliverable>>(`/deliverables/${editing.id}`, payload)
         : await api.post<ApiEnvelope<Deliverable>>('/deliverables', payload);
 
       const deliverableId = editing?.id || response.data.data.id;
-      const filesToUpload = [...selectedFiles];
+      // Uploaded one by one in the order shown in the grid, so the carousel keeps that order.
+      const filesToUpload = selectedFiles.map(({ file }) => file);
       // A cover picked earlier is dropped when the field is hidden now (e.g. the video was swapped for an image).
       const thumbToUpload = showCoverField ? selectedThumbnail : null;
 
@@ -1208,31 +1242,29 @@ export const DeliverablesPage = () => {
                 error={errors.categoryId?.message}
                 {...register('categoryId', { required: 'Növ seçmək mütləqdir' })}
               />
-              {/* Existing files list (edit mode) */}
-              {editing && editing.files && editing.files.length > 0 && (
-                <div className="space-y-2">
-                  <label className="block text-sm font-medium text-body">Mövcud fayllar</label>
-                  <div className="space-y-1.5">
-                    {editing.files.map((f, idx) => (
-                      <div key={idx} className="flex items-center gap-3 rounded-lg bg-surface-alt px-3 py-2 border border-edge">
-                        {isVideoFile(f.type, f.name) ? (
-                          <Video className="h-4 w-4 text-blue-400 shrink-0" />
-                        ) : isImageFile(f.type, f.name) ? (
-                          <Image className="h-4 w-4 text-green-400 shrink-0" />
-                        ) : (
-                          <FileX className="h-4 w-4 text-muted shrink-0" />
-                        )}
-                        <span className="text-sm text-body truncate flex-1">{f.name}</span>
-                        <span className="text-xs text-muted shrink-0">
-                          {f.size < 1024 * 1024
-                            ? `${(f.size / 1024).toFixed(0)} KB`
-                            : `${(f.size / (1024 * 1024)).toFixed(1)} MB`}
-                        </span>
-                      </div>
-                    ))}
+              {/* Existing files (edit mode): pictures, dragged into the carousel order */}
+              {editing && editing.files && editing.files.length > 0 && (() => {
+                const stored = new Map(editing.files.map((f) => [f.url, f]));
+                const ordered = (fileOrder ?? editing.files.map((f) => f.url))
+                  .map((url) => stored.get(url))
+                  .filter((f): f is Deliverable['files'][number] => Boolean(f));
+                const locked = Boolean(busyReason(editing) || retentionLockReason(editing)) || selectedFiles.length > 0;
+                return (
+                  <div className="space-y-2">
+                    <label className="block text-sm font-medium text-body">Mövcud fayllar</label>
+                    <FileOrderGrid
+                      items={ordered.map(storedOrderFile)}
+                      onReorder={setFileOrder}
+                      disabled={locked}
+                    />
+                    {ordered.length > 1 && !locked && (
+                      <p className="text-xs text-muted">
+                        Sıranı dəyişmək üçün şəkli sürüşdürün (telefonda basıb saxlayın). Müştəri faylları bu sırada görür və endirir. Sıra "Yadda saxla" ilə saxlanır.
+                      </p>
+                    )}
                   </div>
-                </div>
-              )}
+                );
+              })()}
               <Input
                 label={editing && editing.files?.length > 0 ? 'Faylı əvəz et' : 'Fayllar (Birdən çox seçə bilərsiniz)'}
                 type="file"
@@ -1240,7 +1272,10 @@ export const DeliverablesPage = () => {
                 disabled={Boolean(busyReason(editing) || retentionLockReason(editing))}
                 onChange={(event) => {
                   if (event.target.files) {
-                    setSelectedFiles(Array.from(event.target.files));
+                    const stamp = Date.now();
+                    setSelectedFiles(
+                      Array.from(event.target.files).map((file, index) => ({ id: `${stamp}-${index}`, file })),
+                    );
                   }
                 }}
               />
@@ -1258,6 +1293,26 @@ export const DeliverablesPage = () => {
                 <p className="-mt-2 text-xs text-muted">
                   Yeni fayl seçsəniz, yuxarıdakı mövcud fayllar yeni fayl hazır olan kimi silinəcək (əlavə olunmur).
                 </p>
+              )}
+              {/* Files picked now: put them in the carousel order before they are uploaded */}
+              {selectedFiles.length > 0 && (
+                <div className="space-y-2">
+                  <label className="block text-sm font-medium text-body">
+                    Seçilən fayllar ({selectedFiles.length})
+                  </label>
+                  <FileOrderGrid
+                    items={selectedFiles.map(({ id, file }) => ({ id, name: file.name, kind: fileKind(file.type, file.name), file }))}
+                    onReorder={(ids) => {
+                      const byId = new Map(selectedFiles.map((picked) => [picked.id, picked]));
+                      setSelectedFiles(ids.map((id) => byId.get(id)).filter((picked): picked is PickedFile => Boolean(picked)));
+                    }}
+                  />
+                  {selectedFiles.length > 1 && (
+                    <p className="text-xs text-muted">
+                      Fayllar bu sırada yüklənəcək. Sıranı dəyişmək üçün sürüşdürün (telefonda basıb saxlayın).
+                    </p>
+                  )}
+                </div>
               )}
               <Input
                 label="Tarix"

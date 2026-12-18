@@ -35,6 +35,11 @@ const FIND_FILES: FaqEntry = {
   a: 'Layihə Faylları cədvəlində:\n- **Axtarış** qutusu müştəri adı, e-poçt və fayl başlığı üzrə işləyir.\n- **Sıralamaq** üçün sütun başlığına basın (ikinci basış istiqaməti dəyişir).\n- **Süzmək** üçün başlıqdakı kiçik **huni ikonuna** basın: Müştəri, Növ, Status, Əlavə olunub. Status hunisində Gözləmədə qalıb, Müştəri rəyi var və Saxlama müddəti (Silinəcək, Müştəridən gizlədilib, Faylı silinib) da var, Əlavə olunub hunisində Bu gün, Son 7 gün, Bu ay.\n- Aktiv filtrlər çip kimi görünür, **Hamısını təmizlə** ilə silinir.\n- Aşağıda **Səhifədə** (50, 100, 150, 200). Telefonda **Filtr / Sırala** düyməsi.',
 };
 
+const CAROUSEL_ORDER: FaqEntry = {
+  q: 'Karuseldə şəkillərin sırasını necə dəyişim?',
+  a: 'Fayllar şəkil kimi görünür, sürüşdürüb sıraya düzün (telefonda basıb saxlayın). 1-ci şəkil karuselin ilk səhifəsidir.\n- **Yeni yükləmədə**: faylları seçin, pəncərədə sıraya düzün və **Yadda saxla** basın. Fayllar bu sırada yüklənir.\n- **Yüklənmiş faylda**: qələmə basın, **Mövcud fayllar**da sıranı dəyişin və **Yadda saxla** basın. Yenidən yükləmə olmur, yalnız sıra dəyişir.\n- Müştəri portalda, karuseldə və ZIP-də (Ad-1, Ad-2, …) bu sıranı görür.\n- Creator yalnız öz faylının sırasını dəyişə bilər. Yükləmə və emal zamanı, saxlama müddəti bitəndə və yeni fayl seçəndə sıralama söndürülür.',
+};
+
 const VIDEO_RETENTION: FaqEntry = {
   q: 'Videolar nə vaxt silinir?',
   a: 'Video ilk dəfə **Hazırdır** olandan **60 gün** sonra müştəridən gizlənir, daha **7 gün** sonra faylları (video, 720p, kover) serverdən birdəfəlik silinir.\n- Faylı əvəz etmək müddəti uzatmır. Şəkil və dizayn faylları silinmir.\n- Statusun altında qalan gün yazılır, silinəndən sonra sətir solğun olur: "Fayl silinib (tarix)". Onları Status hunisindəki **Saxlama müddəti** seçimi ilə süzə bilərsiniz.\n- Gizlədilmiş videoya yeni fayl yükləmək olmur, yeni qeyd yaradın.\n- Silinən fayl geri qayıtmır: müştəriyə vaxtında endirməyi xatırladın.',
@@ -115,6 +120,7 @@ export const STAFF_FAQ: FaqEntry[] = [
   UPLOAD_PENDING,
   UPLOAD_INTERRUPTED,
   FIND_FILES,
+  CAROUSEL_ORDER,
   REVIEW_REPLY,
   REPLACE_BLOCKED,
   VIDEO_RETENTION,
@@ -140,6 +146,7 @@ export const CREATOR_FAQ: FaqEntry[] = [
   UPLOAD_PENDING,
   UPLOAD_INTERRUPTED,
   FIND_FILES,
+  CAROUSEL_ORDER,
   REPLACE_BLOCKED,
   VIDEO_RETENTION,
   {
