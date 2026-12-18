@@ -37,7 +37,7 @@ const FIND_FILES: FaqEntry = {
 
 const CAROUSEL_ORDER: FaqEntry = {
   q: 'Karuseldə şəkillərin sırasını necə dəyişim?',
-  a: 'Fayllar şəkil kimi görünür, sürüşdürüb sıraya düzün (telefonda basıb saxlayın). 1-ci şəkil karuselin ilk səhifəsidir.\n- **Yeni yükləmədə**: faylları seçin, pəncərədə sıraya düzün və **Yadda saxla** basın. Fayllar bu sırada yüklənir.\n- **Yüklənmiş faylda**: qələmə basın, **Mövcud fayllar**da sıranı dəyişin və **Yadda saxla** basın. Yenidən yükləmə olmur, yalnız sıra dəyişir.\n- Müştəri portalda, karuseldə və ZIP-də (Ad-1, Ad-2, …) bu sıranı görür.\n- Creator yalnız öz faylının sırasını dəyişə bilər. Yükləmə və emal zamanı, saxlama müddəti bitəndə və yeni fayl seçəndə sıralama söndürülür.',
+  a: 'Fayllar şəkil kimi görünür, sürüşdürüb sıraya düzün (telefonda basıb saxlayın). 1-ci şəkil karuselin ilk səhifəsidir. ⤢ faylı böyük açır, videoda ▶ onu xananın içində oynadır.\n- **Yeni yükləmədə**: faylları seçin, pəncərədə sıraya düzün və **Yadda saxla** basın. Fayllar bu sırada yüklənir.\n- **Yüklənmiş faylda**: qələmə basın, **Mövcud fayllar**da sıranı dəyişin və **Yadda saxla** basın. Yenidən yükləmə olmur, yalnız sıra dəyişir.\n- Müştəri portalda, karuseldə və ZIP-də (Ad-1, Ad-2, …) bu sıranı görür.\n- Creator yalnız öz faylının sırasını dəyişə bilər. Yükləmə və emal zamanı, saxlama müddəti bitəndə və yeni fayl seçəndə sıralama söndürülür.',
 };
 
 const VIDEO_RETENTION: FaqEntry = {

@@ -573,7 +573,7 @@ export const GuidePage = () => {
               ],
               [
                 'Fayllar',
-                'Birdən çox fayl seçilə bilər. Seçilən fayllar şəkil kimi görünür; karusel üçün onları sürüşdürüb sıraya düzün (telefonda basıb saxlayın), fayllar bu sırada yüklənir. Böyük baxmaq üçün şəklin küncündəki düyməyə basın.',
+                'Birdən çox fayl seçilə bilər. Seçilən fayllar şəkil kimi görünür; karusel üçün onları sürüşdürüb sıraya düzün (telefonda basıb saxlayın), fayllar bu sırada yüklənir. Böyük baxmaq üçün şəklin küncündəki ⤢ düyməsinə basın; videonun küncündəki ▶ onu elə xananın içində oynadır.',
               ],
               [
                 'Kover şəkli',
@@ -729,7 +729,7 @@ export const GuidePage = () => {
             (telefonda basıb saxlayın) və <B>"Yadda saxla"</B> basın. Fayllar yenidən yüklənmir, yalnız sıra dəyişir; müştəri
             portalda, karuseldə və ZIP-də (Ad-1, Ad-2, …) faylları bu sırada görür. Admin istənilən faylın, creator yalnız öz
             yüklədiyi faylın sırasını dəyişə bilər. Fayl yüklənərkən və emal olunarkən, saxlama müddəti bitəndə və ya yeni fayl
-            seçəndə (mövcudlar əvəz olunacaq) sıralama söndürülür.
+            seçəndə (mövcudlar əvəz olunacaq) sıralama söndürülür. Videonun küncündəki ▶ onu xananın içində oynadır, ⤢ böyük açır.
           </p>
           <p>Fayl/Növ silmək — hər ikisi təsdiq pəncərəsi ilə, silinən fayl (bütün nüsxələri və koveri ilə) və ona bağlı məlumatlar həmişəlik itir. Təsdiq düyməsinə basandan sonra silmə bitənə qədər düymələr söndürülür və fırlanan işarə görünür — təkrar basmağa ehtiyac yoxdur.</p>
         </Section>
