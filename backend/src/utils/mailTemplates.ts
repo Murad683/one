@@ -1,5 +1,5 @@
 /**
- * The mails clients receive about the 60-day video retention (Azerbaijani).
+ * The mails clients receive about the 90-day video retention (Azerbaijani).
  * Pure: every function returns { subject, html, text }. Video titles come from
  * admins and are HTML-escaped. Dates are Baku calendar days (DD.MM.YYYY).
  */
@@ -58,7 +58,7 @@ ${bodyHtml}
 const button = (url: string, label: string): string =>
   `<p style="margin:20px 0 0;"><a href="${escapeHtml(url)}" style="display:inline-block;background:#18181b;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;font-size:14px;">${escapeHtml(label)}</a></p>`;
 
-/** Sent once to a newly entered real address: a welcome, the portal, and the 60-day rule (the part that matters, boxed). */
+/** Sent once to a newly entered real address: a welcome, the portal, and the 90-day rule (the part that matters, boxed). */
 export const infoMail = (clientName: string, portalUrl: string): MailContent => {
   const name = escapeHtml(clientName);
   const p = 'margin:0 0 12px;font-size:15px;line-height:1.6;';

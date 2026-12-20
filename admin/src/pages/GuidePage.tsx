@@ -535,10 +535,10 @@ export const GuidePage = () => {
             silinir; emal gedərkən müştəri köhnə faylı görməyə davam edir.
           </p>
 
-          <h3 className="pt-2 text-base font-semibold text-heading">Videoların saxlanma müddəti (60 gün)</h3>
+          <h3 className="pt-2 text-base font-semibold text-heading">Videoların saxlanma müddəti (90 gün)</h3>
           <p>
-            Video ilk dəfə <B>Hazırdır</B> olandan (müştəri portalında göründüyü andan) <B>60 gün</B> sonra müştəridən
-            gizlənir, daha <B>7 gün</B> sonra (67-ci gün) faylları (video, 720p önizləmə, kover) serverdən birdəfəlik
+            Video ilk dəfə <B>Hazırdır</B> olandan (müştəri portalında göründüyü andan) <B>90 gün</B> sonra müştəridən
+            gizlənir, daha <B>7 gün</B> sonra (97-ci gün) faylları (video, 720p önizləmə, kover) serverdən birdəfəlik
             silinir. Faylı əvəz etmək müddəti uzatmır, saat ilk "Hazırdır" anından sayılır. Şəkil və dizayn faylları
             silinmir. Statusun altında kiçik yazı vəziyyəti göstərir: "X gün sonra silinəcək", sonra "Müştəridən
             gizlədilib · fayllar X gün sonra silinir", sonda sətir solğun olur və "Fayl silinib (tarix)" yazılır. Belə
@@ -552,7 +552,7 @@ export const GuidePage = () => {
             e-poçtu <Code>@ourneweye.com</Code> olarsa və ya real deyilsə mail getmir: Müştərilər siyahısında e-poçtun
             altında "Real e-poçt deyil, xəbərdarlıq getməyəcək", Layihə Faylları siyahısında isə gizlənməsinə 14 gün
             qalan videoda "Müştərinin real e-poçtu yoxdur" yazılır. Real e-poçt yazılan kimi müştəriyə bir dəfə
-            "ONE Agency ailəsinə xoş gəlmisiniz" maili gedir (portalın bölmələri, giriş və 60 günlük qayda barədə). Mail çatmayanda (ünvan səhvdir) e-poçtun altında qırmızı "Mail
+            "ONE Agency ailəsinə xoş gəlmisiniz" maili gedir (portalın bölmələri, giriş və 90 günlük qayda barədə). Mail çatmayanda (ünvan səhvdir) e-poçtun altında qırmızı "Mail
             çatmadı" yazılır, e-poçtu düzəldəndə yazı silinir.
           </p>
           <Callout tone="warn" title="Gizlədilmiş videoya yeni fayl yüklənmir">

@@ -1,5 +1,5 @@
 // Video retention as shown in the admin list (rules: backend/src/utils/retention.ts).
-// expiresAt: the day the client stops seeing the video (60 days after it was first
+// expiresAt: the day the client stops seeing the video (90 days after it was first
 // ready); the files are deleted PURGE_BUFFER_DAYS after it was hidden. The server
 // sends expiresAt as null while the rule is switched off.
 import { formatAddedDay } from './deliverableList';

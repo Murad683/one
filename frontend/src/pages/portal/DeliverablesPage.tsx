@@ -38,7 +38,7 @@ export interface Deliverable {
   height?: number | null;
   originalUrl?: string | null;
   createdAt: string;
-  /** When the video leaves the portal (60-day retention); null when the rule does not apply. */
+  /** When the video leaves the portal (90-day retention); null when the rule does not apply. */
   expiresAt?: string | null;
 }
 
@@ -1252,7 +1252,7 @@ export const ProfileFeed = ({
                     ) : null}
                   </div>
 
-                  {/* ── Retention countdown (videos are removed 60 days after delivery) ── */}
+                  {/* ── Retention countdown (videos are removed 90 days after delivery) ── */}
                   {d.expiresAt && (
                     <div
                       className={[

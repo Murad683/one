@@ -65,7 +65,7 @@ export async function runRetention(options: RetentionRunOptions): Promise<Retent
     stamped: 0, hidden: 0, purged: 0, dueToHide: [], dueToPurge: [], skipped: [], aborted: false,
   };
 
-  // (0) READY videos without a clock: their 60 days start now.
+  // (0) READY videos without a clock: their 90 days start now.
   if (options.stamp) {
     const unstamped = await prisma.deliverable.findMany({
       where: { status: 'READY', firstReadyAt: null, mediaDeletedAt: null },

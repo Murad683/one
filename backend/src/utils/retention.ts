@@ -14,7 +14,7 @@
 
 import type { Prisma } from '@prisma/client';
 
-export const RETENTION_DAYS = 60;
+export const RETENTION_DAYS = 90;
 export const PURGE_BUFFER_DAYS = 7;
 /** Files whose MIME type starts with one of these put a deliverable under the rule. */
 export const RETENTION_MIME_PREFIXES = ['video/'];
