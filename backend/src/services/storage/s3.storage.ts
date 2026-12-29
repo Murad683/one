@@ -14,6 +14,7 @@ import { getSignedUrl as presignS3Url } from '@aws-sdk/s3-request-presigner';
 import type { Readable } from 'stream';
 import { IStorageProvider, UploadResult, MultipartPartUrl, CompletedPart, ObjectStream, IncompleteMultipartUpload } from './storage.interface';
 import { extractStorageKey } from '../../utils/storageKey';
+import { parsePublicEndpoint, toPublicStorageUrl } from '../../utils/publicStorageUrl';
 import path from 'path';
 import { v4 as uuidv4 } from 'uuid';
 import fs from 'fs';
@@ -26,6 +27,8 @@ import fs from 'fs';
 export class S3StorageProvider implements IStorageProvider {
   private client: S3Client;
   private bucket: string;
+  /** Our own host for the links browsers open; null = the provider's host. The server's own storage calls go direct. */
+  private publicOrigin: string | null;
 
   constructor() {
     const endpoint = process.env.S3_ENDPOINT;
@@ -41,6 +44,7 @@ export class S3StorageProvider implements IStorageProvider {
     }
 
     this.bucket = bucket;
+    this.publicOrigin = parsePublicEndpoint(process.env.S3_PUBLIC_ENDPOINT);
     this.client = new S3Client({
       endpoint,
       region,
@@ -148,7 +152,7 @@ export class S3StorageProvider implements IStorageProvider {
           ? `inline; filename="${filename}"`
           : `attachment; filename="${filename}"`;
 
-      return await presignS3Url(
+      const signedUrl = await presignS3Url(
         this.client,
         new GetObjectCommand({
           Bucket: this.bucket,
@@ -160,6 +164,7 @@ export class S3StorageProvider implements IStorageProvider {
         }),
         { expiresIn: expiresInSeconds }
       );
+      return toPublicStorageUrl(signedUrl, this.publicOrigin);
     } catch (error) {
       console.error(`Error signing URL for key ${rawKey}:`, error);
       return keyStr;
@@ -186,7 +191,7 @@ export class S3StorageProvider implements IStorageProvider {
       { expiresIn: expiresInSeconds }
     );
 
-    return { uploadUrl, storageKey };
+    return { uploadUrl: toPublicStorageUrl(uploadUrl, this.publicOrigin), storageKey };
   }
 
   // --- Multipart direct upload ---
@@ -232,7 +237,7 @@ export class S3StorageProvider implements IStorageProvider {
         }),
         { expiresIn: expiresInSeconds }
       );
-      urls.push({ partNumber, url });
+      urls.push({ partNumber, url: toPublicStorageUrl(url, this.publicOrigin) });
     }
     return urls;
   }
